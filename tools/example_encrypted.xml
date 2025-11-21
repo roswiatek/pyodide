@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <dictionary>
+        <!-- Mapping of encrypted values to decrypted values -->
+        <entry encrypted="enc_001" decrypted="Python" />
+        <entry encrypted="enc_002" decrypted="WebAssembly" />
+        <entry encrypted="enc_003" decrypted="JavaScript" />
+        <entry encrypted="enc_004" decrypted="Hello" />
+        <entry encrypted="enc_005" decrypted="World" />
+        <entry encrypted="enc_006" decrypted="Pyodide" />
+    </dictionary>
+    
+    <data>
+        <message>enc_004 enc_005!</message>
+        <description>enc_006 compiles enc_001 to enc_002 for use in browsers with enc_003.</description>
+        <items>
+            <item id="1" name="enc_001">A programming language</item>
+            <item id="2" name="enc_002">A binary instruction format</item>
+            <item id="3" name="enc_003">The language of the web</item>
+        </items>
+    </data>
+    
+    <metadata>
+        <author>enc_001 Community</author>
+        <project>enc_006</project>
+    </metadata>
+</root>
