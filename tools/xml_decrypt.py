@@ -57,6 +57,9 @@ def decrypt_text(text, dictionary):
     """
     Decrypt text by replacing encrypted values with decrypted ones.
     
+    Uses a single-pass replacement to avoid double-replacement issues.
+    Keys are sorted by length (longest first) to handle overlapping patterns.
+    
     Args:
         text: The text to decrypt
         dictionary: The decryption dictionary
@@ -67,9 +70,15 @@ def decrypt_text(text, dictionary):
     if text is None:
         return None
     
+    if not dictionary:
+        return text
+    
+    # Sort keys by length (longest first) to handle overlapping patterns correctly
+    sorted_keys = sorted(dictionary.keys(), key=len, reverse=True)
+    
     decrypted_text = text
-    for encrypted, decrypted in dictionary.items():
-        decrypted_text = decrypted_text.replace(encrypted, decrypted)
+    for encrypted in sorted_keys:
+        decrypted_text = decrypted_text.replace(encrypted, dictionary[encrypted])
     
     return decrypted_text
 

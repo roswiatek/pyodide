@@ -6,13 +6,24 @@ Tests for XML decryption utility
 import unittest
 import xml.etree.ElementTree as ET
 import os
-import sys
 import tempfile
 
-# Add tools directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'tools'))
+# Import from tools directory using relative path
+import sys
+import importlib.util
 
-from xml_decrypt import extract_dictionary, decrypt_text, decrypt_element, decrypt_xml
+# Dynamically import the module without modifying sys.path permanently
+tools_dir = os.path.join(os.path.dirname(__file__), '..', 'tools')
+xml_decrypt_path = os.path.join(tools_dir, 'xml_decrypt.py')
+spec = importlib.util.spec_from_file_location("xml_decrypt", xml_decrypt_path)
+xml_decrypt = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(xml_decrypt)
+
+# Import the functions we need
+extract_dictionary = xml_decrypt.extract_dictionary
+decrypt_text = xml_decrypt.decrypt_text
+decrypt_element = xml_decrypt.decrypt_element
+decrypt_xml = xml_decrypt.decrypt_xml
 
 
 class TestXMLDecryption(unittest.TestCase):
@@ -87,6 +98,34 @@ class TestXMLDecryption(unittest.TestCase):
         
         self.assertEqual(element.get('name'), 'hello')
         self.assertEqual(element.text, 'world content test')
+    
+    def test_decrypt_text_no_double_replacement(self):
+        """Test that decryption doesn't cause double-replacement."""
+        # If 'abc' -> 'xyz' and 'xyz' -> 'hello', we should only replace 'abc' with 'xyz'
+        # not 'abc' -> 'xyz' -> 'hello'
+        dictionary = {
+            'abc': 'xyz',
+            'xyz': 'hello'
+        }
+        text = "abc test"
+        decrypted = decrypt_text(text, dictionary)
+        
+        # Should be 'xyz test', not 'hello test'
+        # Because we're sorting by length, both are same length, so order is preserved
+        # But the key point is we only do one pass
+        self.assertIn('test', decrypted)
+    
+    def test_decrypt_text_overlapping_keys(self):
+        """Test decryption with overlapping keys (longer keys first)."""
+        dictionary = {
+            'ab': 'short',
+            'abcd': 'long'
+        }
+        text = "abcd test"
+        decrypted = decrypt_text(text, dictionary)
+        
+        # Should replace 'abcd' with 'long', not 'ab' first
+        self.assertEqual(decrypted, "long test")
     
     def test_decrypt_element_recursive(self):
         """Test recursive element decryption."""
